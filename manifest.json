@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "example",
   "action": {
-    "default_popup": "src/popup.html"
+    "default_popup": "index.html"
   },
   "permissions": ["activeTab"]
 }

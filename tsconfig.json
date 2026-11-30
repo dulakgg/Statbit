@@ -11,7 +11,8 @@
     "noEmit": true,
     "strict": true,
     "skipLibCheck": true,
-    "types": ["chrome-types"]
+    "jsx": "react-jsx",
+    "types": ["chrome-types", "vite/client"]
   },
   "include": ["src"]
 }
