@@ -1,19 +1,19 @@
 import { useState } from "react";
 import Home from "./pages/Home";
+import Navbar from "./components/navbar";
+import Settings from "./pages/Settings";
 
-type Page = "home";
+export type Page = "home" | "settings";
 
 export default function Popup() {
   const [page, setPage] = useState<Page>("home");
 
   return (
-    <div>
-      <nav>
-        <button onClick={() => setPage("home")}>Home</button>
-      </nav>
-
-      <main>
+    <div className="bg-background text-text">
+      <Navbar setPage={setPage} />
+      <main className="w-100 h-100">
         {page === "home" && <Home />}
+        {page === "settings" && <Settings />}
       </main>
     </div>
   );
