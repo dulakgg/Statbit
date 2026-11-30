@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Statbit",
+  "version": "1.0.0",
+  "description": "example",
+  "action": {
+    "default_popup": "src/popup.html"
+  },
+  "permissions": ["activeTab"]
+}
