@@ -1,11 +1,14 @@
-import { FaPlus } from "react-icons/fa6";
+import { FaPencil, FaPlus } from "react-icons/fa6";
 import { useEffect, useState } from "react";
+import { Category, LinksProps } from "../utils/types";
 
 export default function Edit() {
     const [categoryDropdown, setCategoryDropdown] = useState(false);
+    const [editCategoryDropdown, setEditCategoryDropdown] = useState<number | null>(null);
     const [categoryName, setCategoryName] = useState("")
 
-    const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [links, setLinks] = useState<LinksProps[]>([]);
 
     useEffect(() => {
         async function loadCategories() {
@@ -16,21 +19,44 @@ export default function Edit() {
         loadCategories();
     }, []);
 
-    async function createCategory(name: string) {
+    useEffect(() => {
+        async function loadLinks() {
+            const result = await chrome.storage.local.get("links");
+            setLinks(result.links || []);
+        }
 
+        loadLinks();
+    }, []);
+
+    async function createCategory(name: string) {
         const newCategory = {
             id: Math.max(...categories.map((category: { id: number }) => category.id), 0) + 1,
             name: name
         };
 
         categories.push(newCategory);
-
+        setCategoryDropdown(false);
+        setCategoryName("");
         await chrome.storage.local.set({ categories });
     }
 
+    async function editCategory(id: number, newName: string) {
+        const updatedCategories = categories.map(category =>
+            category.id === id
+                ? { ...category, name: newName }
+                : category
+        );
+
+        setCategories(updatedCategories);
+        setEditCategoryDropdown(null);
+        setCategoryName("");
+        await chrome.storage.local.set({ categories: updatedCategories });
+    }
+
     const [linkDropdown, setLinkDropdown] = useState(false);
+    const [editLinkDropdown, setEditLinkDropdown] = useState<number | null>(null);
     const [linkName, setLinkName] = useState("")
-    const [link, setLink] = useState("")
+    const [url, setUrl] = useState("")
     const [linkData, setLinkData] = useState("")
     const [selectedCategory, setSelectedCategory] = useState<number | "">("");
     const [image, setImage] = useState("");
@@ -45,12 +71,40 @@ export default function Edit() {
             name: name,
             link: link,
             data: data,
-            ...(image.trim() && { image: image.trim() })
+            ...(image?.trim() && { image: image.trim() })
         };
 
         links.push(newCategory);
-
+        setSelectedCategory("");
+        setLinkName("");
+        setUrl("");
+        setLinkData("");
+        setImage("");
         await chrome.storage.local.set({ links });
+    }
+
+    async function editLink(id: number, newName: string, category: number, link: string, data: string, image?: string) {
+        const updatedLinks = links.map(item =>
+            item.id === id
+                ? {
+                    ...item,
+                    name: newName,
+                    category,
+                    link,
+                    data,
+                    ...(image?.trim() ? { image: image.trim() } : {})
+                }
+                : item
+        );
+
+        setLinks(updatedLinks);
+        setEditLinkDropdown(null);
+        setSelectedCategory("");
+        setLinkName("");
+        setUrl("");
+        setLinkData("");
+        setImage("");
+        await chrome.storage.local.set({ links: updatedLinks });
     }
 
     return (
@@ -61,11 +115,57 @@ export default function Edit() {
 
                     <button
                         onClick={() => setCategoryDropdown(!categoryDropdown)}
-                        className="flex h-10 items-center gap-2 bg-primary px-4 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover"
+                        className="cursor-pointer flex h-10 items-center gap-2 bg-primary px-4 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover"
                     >
                         <FaPlus />
                         Add category
                     </button>
+                </div>
+
+                <div className={`flex flex-col gap-3 ${categoryDropdown ? "hidden" : "visible"}`}>
+                    {categories.map((category) => (
+                        <div key={category.id}>
+                            <div className="flex justify-between border items-center p-2 pr-4 border-border rounded">
+                                <h2 className="text-xl font-semibold text-text">
+                                    {category.name}
+                                </h2>
+
+                                <button 
+                                    className="cursor-pointer"
+                                    onClick={() => {
+                                        if (editCategoryDropdown === category.id) {
+                                            setEditCategoryDropdown(null);
+                                        } else {
+                                            setCategoryName(category.name);
+                                            setEditCategoryDropdown(category.id);
+                                        }
+                                    }}
+                                >
+                                    <FaPencil size={24} />
+                                </button>
+                            </div>
+
+                            {editCategoryDropdown === category.id && (
+                                <div className="flex gap-3 pt-3">
+                                    <input
+                                        type="text"
+                                        value={categoryName}
+                                        onChange={(e) => setCategoryName(e.target.value)}
+                                        placeholder="Category name"
+                                        className="h-11 min-w-0 flex-1 border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                                    />
+
+                                    <button
+                                        onClick={() => editCategory(category.id, categoryName.trim())}
+                                        disabled={!categoryName.trim()}
+                                        className="h-11 bg-primary px-6 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
 
                 {categoryDropdown && (
@@ -95,13 +195,156 @@ export default function Edit() {
 
                     <button
                         onClick={() => setLinkDropdown(!linkDropdown)}
-                        className="flex h-10 items-center gap-2 bg-primary px-4 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover"
+                        className="cursor-pointer flex h-10 items-center gap-2 bg-primary px-4 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover"
                     >
                         <FaPlus />
                         Add link
                     </button>
                 </div>
 
+                <div className={`flex flex-col gap-3 ${linkDropdown ? "hidden" : "visible"}`}>
+                    {links.map((link) => (
+                        <div key={link.id}>
+                            <div className="flex justify-between border items-center p-2 pr-4 border-border rounded">
+                                <h2 className="text-xl font-semibold text-text">
+                                    {link.name}
+                                </h2>
+
+                                <button
+                                    className="cursor-pointer"
+                                    onClick={() => {
+                                        if (editLinkDropdown === link.id) {
+                                            setEditLinkDropdown(null);
+                                            setSelectedCategory("");
+                                            setLinkName("");
+                                            setUrl("");
+                                            setLinkData("");
+                                            setImage("");
+                                        } else {
+                                            setLinkName(link.name);
+                                            setSelectedCategory(link.category);
+                                            setUrl(link.link);
+                                            setLinkData(link.data);
+                                            setImage(link.image ?? "");
+
+                                            setEditLinkDropdown(link.id);
+
+                                            setCategoryDropdown(false);
+                                            setEditCategoryDropdown(null);
+                                            setLinkDropdown(false);
+                                        }
+                                    }}
+                                >
+                                    <FaPencil size={24} />
+                                </button>
+                            </div>
+
+                            {editLinkDropdown === link.id && (
+                                <div className="flex flex-col gap-3 mt-5">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                                            Category
+                                            <select
+                                                value={selectedCategory}
+                                                onChange={(e) =>
+                                                    setSelectedCategory(
+                                                        e.target.value === "" ? "" : Number(e.target.value)
+                                                    )
+                                                }
+                                                className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none focus:border-border-focus"
+                                            >
+                                                <option value="" disabled>
+                                                    Select a category
+                                                </option>
+
+                                                {categories.map((category) => (
+                                                    <option key={category.id} value={category.id}>
+                                                        {category.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+
+                                        <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                                            Link name
+                                            <input
+                                                type="text"
+                                                value={linkName}
+                                                onChange={(e) => setLinkName(e.target.value)}
+                                                placeholder="e.g. GitHub"
+                                                className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                                            />
+                                        </label>
+                                    </div>
+
+                                    <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                                        URL
+                                        <input
+                                            type="text"
+                                            value={url}
+                                            onChange={(e) => setUrl(e.target.value)}
+                                            placeholder="https://example.com/api"
+                                            className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                                        />
+                                    </label>
+
+                                    <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                                        Data path
+                                        <input
+                                            type="text"
+                                            value={linkData}
+                                            onChange={(e) => setLinkData(e.target.value)}
+                                            placeholder="e.g. creator/name"
+                                            className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                                        />
+                                        <span className="text-xs font-normal text-subtle">
+                                            Use / to access nested properties in the response.
+                                        </span>
+                                    </label>
+
+                                    <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                                        Image URL
+                                        <input
+                                            type="text"
+                                            value={image}
+                                            onChange={(e) => setImage(e.target.value)}
+                                            placeholder="https://example.com/image.png"
+                                            className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                                        />
+                                        <span className="text-xs font-normal text-subtle">
+                                            Optional.
+                                        </span>
+                                    </label>
+
+                                    <button
+                                        className="cursor-pointer h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                                        onClick={() => {
+                                            if (selectedCategory === "") return;
+
+                                            editLink(
+                                                link.id,
+                                                linkName.trim(),
+                                                selectedCategory,
+                                                url.trim(),
+                                                linkData.trim(),
+                                                image
+                                            );
+                                        }}
+                                        disabled={
+                                            selectedCategory === "" ||
+                                            !linkName.trim() ||
+                                            !url.trim() ||
+                                            !linkData.trim()
+                                        }
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+                
                 {linkDropdown && (
                     <div className="flex flex-col gap-4">
                         <div className="grid grid-cols-2 gap-4">
@@ -144,8 +387,8 @@ export default function Edit() {
                             URL
                             <input
                                 type="text"
-                                value={link}
-                                onChange={(e) => setLink(e.target.value)}
+                                value={url}
+                                onChange={(e) => setUrl(e.target.value)}
                                 placeholder="https://example.com/api"
                                 className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
                             />
@@ -185,14 +428,14 @@ export default function Edit() {
                                     if (
                                         selectedCategory === "" ||
                                         !linkName.trim() ||
-                                        !link.trim() ||
+                                        !url.trim() ||
                                         !linkData.trim()
                                     ) return;
 
                                     createLink(
                                         selectedCategory,
                                         linkName.trim(),
-                                        link.trim(),
+                                        url.trim(),
                                         linkData.trim(),
                                         image.trim()
                                     );
@@ -200,10 +443,10 @@ export default function Edit() {
                                 disabled={
                                     selectedCategory === "" ||
                                     !linkName.trim() ||
-                                    !link.trim() ||
+                                    !url.trim() ||
                                     !linkData.trim()
                                 }
-                                className="h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                                className="h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 w-full"
                             >
                                 Create link
                             </button>

@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+html,
+body,
+#root {
+    min-height: 100%;
+    margin: 0;
+    background-color: var(--background);
+}
+
+body {
+    min-height: 100vh;
+}
+
 :root {
     --background: #111413;
     --surface: #191e1b;

@@ -1,18 +1,5 @@
 import { useEffect, useState } from "react";
-
-interface Category {
-    id: number;
-    name: string;
-}
-
-interface LinksProps {
-    id: number;
-    category: number;
-    image?: string;
-    name: string;
-    link: string;
-    data: string;
-}
+import { Category, LinksProps } from "../utils/types";
 
 export default function Home() {
     const [categories, setCategories] = useState<Category[]>([]);
