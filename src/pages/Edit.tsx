@@ -1,6 +1,7 @@
 import { FaPencil, FaPlus } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { Category, LinksProps } from "../utils/types";
+import DataDropdown from "../components/ui/dataDropdown";
 
 export default function Edit() {
     const [categoryDropdown, setCategoryDropdown] = useState(false);
@@ -290,16 +291,7 @@ export default function Edit() {
 
                                     <label className="flex flex-col gap-2 text-sm font-medium text-muted">
                                         Data path
-                                        <input
-                                            type="text"
-                                            value={linkData}
-                                            onChange={(e) => setLinkData(e.target.value)}
-                                            placeholder="e.g. creator/name"
-                                            className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
-                                        />
-                                        <span className="text-xs font-normal text-subtle">
-                                            Use / to access nested properties in the response.
-                                        </span>
+                                        <DataDropdown url={url} />
                                     </label>
 
                                     <label className="flex flex-col gap-2 text-sm font-medium text-muted">
@@ -396,16 +388,7 @@ export default function Edit() {
 
                         <label className="flex flex-col gap-2 text-sm font-medium text-muted">
                             Data path
-                            <input
-                                type="text"
-                                value={linkData}
-                                onChange={(e) => setLinkData(e.target.value)}
-                                placeholder="e.g. creator/name"
-                                className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
-                            />
-                            <span className="text-xs font-normal text-subtle">
-                                Use / to access nested properties in the response.
-                            </span>
+                            <DataDropdown url={url} />
                         </label>
 
                         <label className="flex flex-col gap-2 text-sm font-medium text-muted">
