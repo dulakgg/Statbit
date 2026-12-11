@@ -1,4 +1,4 @@
-import { FaPencil, FaPlus } from "react-icons/fa6";
+import { FaPencil, FaPlus, FaTrash } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { Category, LinksProps } from "../utils/types";
 import DataDropdown from "../components/ui/dataDropdown";
@@ -52,6 +52,19 @@ export default function Edit() {
         setEditCategoryDropdown(null);
         setCategoryName("");
         await chrome.storage.local.set({ categories: updatedCategories });
+    }
+
+    async function removeCategory(id: number) {
+        const updatedCategories = categories.filter(category => category.id !== id);
+        const updatedLinks = links.filter(link => link.category !== id);
+
+        setCategories(updatedCategories);
+        setLinks(updatedLinks);
+
+        await chrome.storage.local.set({
+            categories: updatedCategories,
+            links: updatedLinks
+        });
     }
 
     const [linkDropdown, setLinkDropdown] = useState(false);
@@ -108,6 +121,14 @@ export default function Edit() {
         await chrome.storage.local.set({ links: updatedLinks });
     }
 
+    async function removeLink(id: number) {
+        const updatedLinks = links.filter(link => link.id !== id);
+
+        setLinks(updatedLinks);
+
+        await chrome.storage.local.set({ links: updatedLinks });
+    }
+
     return (
         <div className="flex flex-col gap-8 p-6 text-text">
             <section>
@@ -130,20 +151,27 @@ export default function Edit() {
                                 <h2 className="text-xl font-semibold text-text">
                                     {category.name}
                                 </h2>
-
-                                <button 
-                                    className="cursor-pointer"
-                                    onClick={() => {
-                                        if (editCategoryDropdown === category.id) {
-                                            setEditCategoryDropdown(null);
-                                        } else {
-                                            setCategoryName(category.name);
-                                            setEditCategoryDropdown(category.id);
-                                        }
-                                    }}
-                                >
-                                    <FaPencil size={24} />
-                                </button>
+                                <div className="flex gap-4">
+                                    <button 
+                                        className="cursor-pointer"
+                                        onClick={() => {
+                                            if (editCategoryDropdown === category.id) {
+                                                setEditCategoryDropdown(null);
+                                            } else {
+                                                setCategoryName(category.name);
+                                                setEditCategoryDropdown(category.id);
+                                            }
+                                        }}
+                                    >
+                                        <FaPencil size={24} />
+                                    </button>
+                                    <button 
+                                        className="cursor-pointer"
+                                        onClick={() => removeCategory(category.id)}
+                                    >
+                                        <FaTrash size={24} />
+                                    </button>
+                                </div>
                             </div>
 
                             {editCategoryDropdown === category.id && (
@@ -210,34 +238,41 @@ export default function Edit() {
                                 <h2 className="text-xl font-semibold text-text">
                                     {link.name}
                                 </h2>
+                                <div className="flex gap-4">
+                                    <button
+                                        className="cursor-pointer"
+                                        onClick={() => {
+                                            if (editLinkDropdown === link.id) {
+                                                setEditLinkDropdown(null);
+                                                setSelectedCategory("");
+                                                setLinkName("");
+                                                setUrl("");
+                                                setLinkData("");
+                                                setImage("");
+                                            } else {
+                                                setLinkName(link.name);
+                                                setSelectedCategory(link.category);
+                                                setUrl(link.link);
+                                                setLinkData(link.data);
+                                                setImage(link.image ?? "");
 
-                                <button
-                                    className="cursor-pointer"
-                                    onClick={() => {
-                                        if (editLinkDropdown === link.id) {
-                                            setEditLinkDropdown(null);
-                                            setSelectedCategory("");
-                                            setLinkName("");
-                                            setUrl("");
-                                            setLinkData("");
-                                            setImage("");
-                                        } else {
-                                            setLinkName(link.name);
-                                            setSelectedCategory(link.category);
-                                            setUrl(link.link);
-                                            setLinkData(link.data);
-                                            setImage(link.image ?? "");
+                                                setEditLinkDropdown(link.id);
 
-                                            setEditLinkDropdown(link.id);
-
-                                            setCategoryDropdown(false);
-                                            setEditCategoryDropdown(null);
-                                            setLinkDropdown(false);
-                                        }
-                                    }}
-                                >
-                                    <FaPencil size={24} />
-                                </button>
+                                                setCategoryDropdown(false);
+                                                setEditCategoryDropdown(null);
+                                                setLinkDropdown(false);
+                                            }
+                                        }}
+                                    >
+                                        <FaPencil size={24} />
+                                    </button>
+                                    <button 
+                                        className="cursor-pointer"
+                                        onClick={() => removeLink(link.id)}
+                                    >
+                                        <FaTrash size={24} />
+                                    </button>
+                                </div>
                             </div>
 
                             {editLinkDropdown === link.id && (
@@ -325,8 +360,7 @@ export default function Edit() {
                                         disabled={
                                             selectedCategory === "" ||
                                             !linkName.trim() ||
-                                            !url.trim() ||
-                                            !linkData.trim()
+                                            !url.trim()
                                         }
                                     >
                                         Save
@@ -426,8 +460,7 @@ export default function Edit() {
                                 disabled={
                                     selectedCategory === "" ||
                                     !linkName.trim() ||
-                                    !url.trim() ||
-                                    !linkData.trim()
+                                    !url.trim()
                                 }
                                 className="h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 w-full"
                             >
