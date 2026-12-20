@@ -128,7 +128,7 @@ export default function Edit() {
 
         await chrome.storage.local.set({ links: updatedLinks });
     }
-
+    
     return (
         <div className="flex flex-col gap-8 p-6 text-text">
             <section>
@@ -460,6 +460,7 @@ export default function Edit() {
                                 disabled={
                                     selectedCategory === "" ||
                                     !linkName.trim() ||
+                                    !linkData ||
                                     !url.trim()
                                 }
                                 className="h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 w-full"

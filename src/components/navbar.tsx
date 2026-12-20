@@ -19,12 +19,6 @@ export default function Navbar({ setPage }: NavbarInt) {
                 >
                     Edit
                 </button>
-                <button
-                    className="cursor-pointer"
-                    onClick={() => setPage("settings")}
-                >
-                    settings
-                </button>
             </div>
         </nav>
     );
