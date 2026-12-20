@@ -1,6 +1,4 @@
 import { Page } from "../popup";
-import { FaGear, FaPencil } from "react-icons/fa6";
-
 
 interface NavbarInt {
     setPage: (page: Page) => void;

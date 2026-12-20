@@ -37,7 +37,12 @@ export default function Home() {
 
                         const value = link.data
                             .split("/")
+                            .filter(Boolean)
                             .reduce<unknown>((obj, key) => {
+                                if (key === "*") {
+                                    return Array.isArray(obj) ? obj[0] : undefined;
+                                }
+
                                 if (
                                     typeof obj === "object" &&
                                     obj !== null &&
@@ -49,7 +54,7 @@ export default function Home() {
                                 return undefined;
                             }, json);
 
-                        return [link.id, value] as const;
+                        return [link.id, value === undefined ? "No value at path" : value] as const;
                     } catch (error) {
                         console.error(`Failed to fetch ${link.name}:`, error);
                         return [link.id, "Error loading data"] as const;
@@ -81,6 +86,17 @@ export default function Home() {
         return <p>Loading...</p>;
     }
 
+    if (links.length === 0) {
+        return (
+            <div className="flex h-full min-h-64 flex-col items-center justify-center gap-2 px-6 text-center">
+                <p className="text-lg font-semibold text-text">No links added yet</p>
+                <p className="text-sm text-muted">
+                    Go to Edit to create a category and add your first link.
+                </p>
+            </div>
+        );
+    }
+
     return (
         <>
             {categories.map((category) => {
@@ -108,7 +124,7 @@ export default function Home() {
                                     style={{ animationDelay: `${index * 40}ms` }}
                                     className="cursor-pointer group grid min-h-17 grid-cols-[48px_minmax(140px,220px)_minmax(0,1fr)] items-center gap-4 border-b border-border/70 px-4 py-3 animate-[fadeSlideIn_0.25s_ease-out_both] transition-colors duration-150 hover:bg-surface-hover"
                                 >
-                                    <div className="flex h-10 w-10 items-center justify-center overflow-hidden border border-border bg-background">
+                                    <div className="flex h-10 w-10 items-center justify-center overflow-hidden bg-background">
                                         {link.image ? (
                                             <img
                                                 src={link.image}
@@ -127,7 +143,16 @@ export default function Home() {
                                     </span>
 
                                     <span className="min-w-0 wrap-break-word text-base leading-relaxed text-muted">
-                                        {String(results[link.id] ?? "Loading...")}
+                                        {(() => {
+                                            const result = results[link.id];
+
+                                            if (result === undefined) return "Loading...";
+                                            if (typeof result === "object" && result !== null) {
+                                                return JSON.stringify(result);
+                                            }
+
+                                            return String(result);
+                                        })()}
                                     </span>
                                 </div>
                             ))}

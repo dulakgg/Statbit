@@ -31,14 +31,14 @@ export default function Edit() {
 
     async function createCategory(name: string) {
         const newCategory = {
-            id: Math.max(...categories.map((category: { id: number }) => category.id), 0) + 1,
-            name: name
+            id: Math.max(...categories.map((c) => c.id), 0) + 1,
+            name,
         };
-
-        categories.push(newCategory);
+        const updatedCategories = [...categories, newCategory];
+        setCategories(updatedCategories);
         setCategoryDropdown(false);
         setCategoryName("");
-        await chrome.storage.local.set({ categories });
+        await chrome.storage.local.set({ categories: updatedCategories });
     }
 
     async function editCategory(id: number, newName: string) {
@@ -77,24 +77,21 @@ export default function Edit() {
 
     async function createLink(category: number, name: string, link: string, data: string, image?: string) {
         const result = await chrome.storage.local.get("links");
-        const links = result.links || [];
-
-        const newCategory = {
-            id: Math.max(...links.map((category: { id: number }) => category.id), 0) + 1,
-            category: category,
-            name: name,
-            link: link,
-            data: data,
-            ...(image?.trim() && { image: image.trim() })
+        const existingLinks = (result.links as LinksProps[]) || [];
+        const newLink = {
+            id: Math.max(...existingLinks.map((l: LinksProps) => l.id), 0) + 1,
+            category, name, link, data,
+            ...(image?.trim() && { image: image.trim() }),
         };
-
-        links.push(newCategory);
+        const updatedLinks = [...existingLinks, newLink];
+        setLinks(updatedLinks);
         setSelectedCategory("");
         setLinkName("");
         setUrl("");
         setLinkData("");
         setImage("");
-        await chrome.storage.local.set({ links });
+        setLinkDropdown(false);
+        await chrome.storage.local.set({ links: updatedLinks });
     }
 
     async function editLink(id: number, newName: string, category: number, link: string, data: string, image?: string) {
@@ -187,7 +184,7 @@ export default function Edit() {
                                     <button
                                         onClick={() => editCategory(category.id, categoryName.trim())}
                                         disabled={!categoryName.trim()}
-                                        className="h-11 bg-primary px-6 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                                        className="h-11 bg-primary cursor-pointer px-6 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                                     >
                                         Save
                                     </button>
@@ -210,7 +207,7 @@ export default function Edit() {
                         <button
                             onClick={() => createCategory(categoryName)}
                             disabled={!categoryName.trim()}
-                            className="h-11 bg-primary px-6 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                            className="h-11 bg-primary px-6 cursor-pointer text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             Create
                         </button>
@@ -326,7 +323,7 @@ export default function Edit() {
 
                                     <label className="flex flex-col gap-2 text-sm font-medium text-muted">
                                         Data path
-                                        <DataDropdown url={url} />
+                                        <DataDropdown url={url} value={linkData} onChange={setLinkData} />
                                     </label>
 
                                     <label className="flex flex-col gap-2 text-sm font-medium text-muted">
@@ -422,7 +419,7 @@ export default function Edit() {
 
                         <label className="flex flex-col gap-2 text-sm font-medium text-muted">
                             Data path
-                            <DataDropdown url={url} />
+                            <DataDropdown url={url} value={linkData} onChange={setLinkData} />
                         </label>
 
                         <label className="flex flex-col gap-2 text-sm font-medium text-muted">
@@ -463,7 +460,7 @@ export default function Edit() {
                                     !linkData ||
                                     !url.trim()
                                 }
-                                className="h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 w-full"
+                                className="h-11 cursor-pointer bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 w-full"
                             >
                                 Create link
                             </button>
