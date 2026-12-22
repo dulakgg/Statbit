@@ -15,5 +15,8 @@
     "128": "icon128.png"
   },
   "permissions": ["storage"],
-  "host_permissions": ["https://*/*", "http://*/*"]
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
 }

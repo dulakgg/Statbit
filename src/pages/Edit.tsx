@@ -74,8 +74,27 @@ export default function Edit() {
     const [linkData, setLinkData] = useState("")
     const [selectedCategory, setSelectedCategory] = useState<number | "">("");
     const [image, setImage] = useState("");
+    
+    async function requestHostPermission(endpoint: string) {
+        try {
+            const url = new URL(endpoint);
+
+            if (!["http:", "https:"].includes(url.protocol)) {
+                return false;
+            }
+
+            return await chrome.permissions.request({
+                origins: [`${url.origin}/*`],
+            });
+        } catch {
+            return false;
+        }
+    }
 
     async function createLink(category: number, name: string, link: string, data: string, image?: string) {
+        const granted = await requestHostPermission(link);
+
+        if (!granted) return;
         const result = await chrome.storage.local.get("links");
         const existingLinks = (result.links as LinksProps[]) || [];
         const newLink = {
@@ -95,6 +114,9 @@ export default function Edit() {
     }
 
     async function editLink(id: number, newName: string, category: number, link: string, data: string, image?: string) {
+        const granted = await requestHostPermission(link);
+
+        if (!granted) return;
         const updatedLinks = links.map(item =>
             item.id === id
                 ? {
