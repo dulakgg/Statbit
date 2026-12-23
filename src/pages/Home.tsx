@@ -6,16 +6,24 @@ export default function Home() {
     const [links, setLinks] = useState<LinksProps[]>([]);
     const [results, setResults] = useState<Record<number, unknown>>({});
     const [loading, setLoading] = useState(true);
+    const [viewedTutorial, setViewedTutorial] = useState(false);
+
+    async function closeTutorial() {
+        await chrome.storage.local.set({ viewedTutorial: true });
+        setViewedTutorial(true);
+    }
 
     useEffect(() => {
         async function loadData() {
             const result = await chrome.storage.local.get([
                 "categories",
-                "links"
+                "links",
+                "viewedTutorial"
             ]);
 
             setCategories(result.categories || []);
             setLinks(result.links || []);
+            setViewedTutorial(result.viewedTutorial || false);
             setLoading(false);
         }
 
@@ -157,6 +165,57 @@ export default function Home() {
                     </section>
                 );
             })}
+            {!viewedTutorial && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                    <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto border border-border bg-surface p-5 text-text shadow-xl">
+                        <div className="mb-5 border-b border-border pb-3">
+                            <h2 className="text-xl font-semibold">
+                                Welcome to Statbit!
+                            </h2>
+                            <p className="mt-1 text-sm text-muted">
+                                Your personal API stats dashboard.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col gap-5">
+                            <div>
+                                <h3 className="mb-1 font-semibold">1. Create categories</h3>
+                                <p className="text-sm text-muted">
+                                    Organize your stats into categories to keep everything tidy.
+                                </p>
+                            </div>
+
+                            <div>
+                                <h3 className="mb-1 font-semibold">2. Add API links</h3>
+                                <p className="text-sm text-muted">
+                                    Add an API endpoint, give it a name and select the data path you want to display easily.
+                                </p>
+                            </div>
+
+                            <div>
+                                <h3 className="mb-1 font-semibold">3. Track your stats</h3>
+                                <p className="text-sm text-muted">
+                                    Statbit automatically fetches your endpoints and displays the selected values in your dashboard.
+                                </p>
+                            </div>
+
+                            <div>
+                                <h3 className="mb-1 font-semibold">4. Use presets</h3>
+                                <p className="text-sm text-muted">
+                                    Use available presets to quickly add popular statistics without configuring everything manually.
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={closeTutorial}
+                            className="mt-6 h-11 w-full cursor-pointer bg-primary text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover"
+                        >
+                            Get started
+                        </button>
+                    </div>
+                </div>
+            )}
         </>
     );
 }
