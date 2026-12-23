@@ -2,6 +2,7 @@ import { FaPencil, FaPlus, FaTrash } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { Category, LinksProps } from "../utils/types";
 import DataDropdown from "../components/ui/dataDropdown";
+import GithubPreset from "../components/presets/github";
 
 export default function Edit() {
     const [categoryDropdown, setCategoryDropdown] = useState(false);
@@ -530,6 +531,17 @@ export default function Edit() {
                         </div>
                     </div>
                 )}
+            </section>
+            <section>
+                <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
+                    <h2 className="text-xl font-semibold">Presets</h2>
+                </div>
+                <div className="flex gap-2">
+                    <GithubPreset
+                        createLink={createLink}
+                        categories={categories}
+                    />
+                </div>
             </section>
         </div>
     );

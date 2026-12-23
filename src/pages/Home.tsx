@@ -126,7 +126,7 @@ export default function Home() {
                                 >
                                     <div className="flex h-10 w-10 items-center justify-center overflow-hidden bg-background">
                                         {link.image ? (
-                                            <img src={link.image} alt="" className="h-full w-full object-cover" />
+                                            <img src={link.image} alt="link image" className="h-[80%] w-[80%] object-cover" />
                                         ) : (
                                             <span className="text-lg font-semibold text-muted">
                                                 {link.name.charAt(0).toUpperCase()}
