@@ -4,22 +4,25 @@
 
 <img src="public/icon128.png" width="128" alt="Statbit logo" />
 
-Statbit is a small Chrome extension that turns any JSON API into a quick-glance dashboard right in your popup.
+**Turn any JSON API into a personal stats dashboard, right in your Chrome popup.**
 
-Add a category, drop in an API endpoint, pick the value you want to track, and Statbit fetches it and shows it neatly on your home page. Click any card to open the source link. Simple, fast, and no bloated dashboards for numbers you keep checking anyway.
+Add categories, connect API endpoints, and choose which values to track using simple data paths. Statbit fetches and displays your stats at a glance. Click any stat to open its source.
 
-### What it does
-- Group tracked stats into categories
-- Save API endpoints and pull a specific value using a data path
-- Show live values in a clean popup UI
-- Keep everything stored locally in your browser (`chrome.storage.local`)
+**[Download Statbit from the Chrome Web Store](https://chromewebstore.google.com/detail/statbit/fpdfpfdkmjlbecdddmiblgdmobbhibbl)**
+
+### Features
+- Organize stats into custom categories
+- Connect JSON API endpoints
+- Select specific values using data paths
+- View fetched stats in a compact popup dashboard
+- Store all data locally using `chrome.storage.local`
 
 ### Setup
-1. Clone the repo
-2. Run `npm install`
-3. Run `npm run build`
-4. Load the `dist` folder as an unpacked extension in `chrome://extensions`
+1. Clone the repository
+2. Install dependencies: `npm install`
+3. Build the extension: `npm run build`
+4. Load the `dist` folder in `chrome://extensions` using Developer mode
 
-Built with React, TypeScript, Vite, and Tailwind.
+Built with React, TypeScript, Vite, and Tailwind CSS.
 
-**Version:** v1.0.0
+**Version:** v1.0.1
