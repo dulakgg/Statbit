@@ -1,4 +1,6 @@
 import { Page } from "../popup";
+import { FaGithub } from "react-icons/fa";
+import { SiKofi } from "react-icons/si";
 
 interface NavbarInt {
     setPage: (page: Page) => void;
@@ -14,13 +16,27 @@ export default function Navbar({ setPage }: NavbarInt) {
                     Statbit
                 </h1>
             </div>
-            <div className="flex justify-between gap-4 text-l">
+            <div className="flex justify-between gap-6 text-lg items-center">
                 <button
-                    className="cursor-pointer"
+                    className="cursor-pointer hover:text-primary active:text-primary-hover"
                     onClick={() => setPage("edit")}
                 >
                     Edit
                 </button>
+                <a
+                    className="cursor-pointer hover:text-primary active:text-primary-hover"
+                    href="https://github.com/dulakgg/Statbit"
+                    target="_blank"
+                >
+                    <FaGithub size={20}/>
+                </a>
+                <a
+                    className="cursor-pointer hover:text-primary active:text-primary-hover"
+                    href="https://ko-fi.com/dulakgg"
+                    target="_blank"
+                >
+                    <SiKofi size={20}/>
+                </a>
             </div>
         </nav>
     );
