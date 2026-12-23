@@ -3,11 +3,12 @@ export interface Category {
     name: string;
 }
 
-export interface LinksProps {
+export type LinksProps = {
     id: number;
     category: number;
     image?: string;
     name: string;
     link: string;
     data: string;
-}
+    textAfterData?: string;
+};

@@ -126,11 +126,7 @@ export default function Home() {
                                 >
                                     <div className="flex h-10 w-10 items-center justify-center overflow-hidden bg-background">
                                         {link.image ? (
-                                            <img
-                                                src={link.image}
-                                                alt=""
-                                                className="h-full w-full object-cover"
-                                            />
+                                            <img src={link.image} alt="" className="h-full w-full object-cover" />
                                         ) : (
                                             <span className="text-lg font-semibold text-muted">
                                                 {link.name.charAt(0).toUpperCase()}
@@ -142,7 +138,7 @@ export default function Home() {
                                         {link.name}
                                     </span>
 
-                                    <span className="min-w-0 wrap-break-word text-base leading-relaxed text-muted">
+                                    <div className="min-w-0 max-h-20 overflow-y-auto flex gap-1 overflow-x-hidden pr-2 text-sm leading-relaxed text-muted scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
                                         {(() => {
                                             const result = results[link.id];
 
@@ -153,7 +149,8 @@ export default function Home() {
 
                                             return String(result);
                                         })()}
-                                    </span>
+                                        <p>{link.textAfterData}</p>
+                                    </div>
                                 </div>
                             ))}
                         </div>

@@ -74,6 +74,7 @@ export default function Edit() {
     const [linkData, setLinkData] = useState("")
     const [selectedCategory, setSelectedCategory] = useState<number | "">("");
     const [image, setImage] = useState("");
+    const [textAfterData, setTextAfterData] = useState("");
     
     async function requestHostPermission(endpoint: string) {
         try {
@@ -91,7 +92,7 @@ export default function Edit() {
         }
     }
 
-    async function createLink(category: number, name: string, link: string, data: string, image?: string) {
+    async function createLink(category: number, name: string, link: string, data: string, image?: string, textAfterData?: string) {
         const granted = await requestHostPermission(link);
 
         if (!granted) return;
@@ -99,8 +100,12 @@ export default function Edit() {
         const existingLinks = (result.links as LinksProps[]) || [];
         const newLink = {
             id: Math.max(...existingLinks.map((l: LinksProps) => l.id), 0) + 1,
-            category, name, link, data,
+            category,
+            name,
+            link,
+            data,
             ...(image?.trim() && { image: image.trim() }),
+            ...(textAfterData?.trim() && { textAfterData: textAfterData.trim() }),
         };
         const updatedLinks = [...existingLinks, newLink];
         setLinks(updatedLinks);
@@ -109,14 +114,16 @@ export default function Edit() {
         setUrl("");
         setLinkData("");
         setImage("");
+        setTextAfterData("");
         setLinkDropdown(false);
         await chrome.storage.local.set({ links: updatedLinks });
     }
 
-    async function editLink(id: number, newName: string, category: number, link: string, data: string, image?: string) {
+    async function editLink(id: number, newName: string, category: number, link: string, data: string, image?: string, textAfterData?: string) {
         const granted = await requestHostPermission(link);
 
         if (!granted) return;
+
         const updatedLinks = links.map(item =>
             item.id === id
                 ? {
@@ -125,7 +132,10 @@ export default function Edit() {
                     category,
                     link,
                     data,
-                    ...(image?.trim() ? { image: image.trim() } : {})
+                    ...(image?.trim() ? { image: image.trim() } : { image: undefined }),
+                    ...(textAfterData?.trim()
+                        ? { textAfterData: textAfterData.trim() }
+                        : { textAfterData: undefined })
                 }
                 : item
         );
@@ -137,6 +147,7 @@ export default function Edit() {
         setUrl("");
         setLinkData("");
         setImage("");
+        setTextAfterData("");
         await chrome.storage.local.set({ links: updatedLinks });
     }
 
@@ -274,7 +285,7 @@ export default function Edit() {
                                                 setUrl(link.link);
                                                 setLinkData(link.data);
                                                 setImage(link.image ?? "");
-
+                                                setTextAfterData(link.textAfterData ?? "");
                                                 setEditLinkDropdown(link.id);
 
                                                 setCategoryDropdown(false);
@@ -362,6 +373,20 @@ export default function Edit() {
                                         </span>
                                     </label>
 
+                                    <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                                        Text after data
+                                        <input
+                                            type="text"
+                                            value={textAfterData}
+                                            onChange={(e) => setTextAfterData(e.target.value)}
+                                            placeholder="stars"
+                                            className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                                        />
+                                        <span className="text-xs font-normal text-subtle">
+                                            Optional.
+                                        </span>
+                                    </label>
+
                                     <button
                                         className="cursor-pointer h-11 bg-primary px-8 text-sm font-semibold text-primary-text transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                                         onClick={() => {
@@ -373,7 +398,8 @@ export default function Edit() {
                                                 selectedCategory,
                                                 url.trim(),
                                                 linkData.trim(),
-                                                image
+                                                image,
+                                                textAfterData
                                             );
                                         }}
                                         disabled={
@@ -458,6 +484,20 @@ export default function Edit() {
                             </span>
                         </label>
 
+                        <label className="flex flex-col gap-2 text-sm font-medium text-muted">
+                            Text after data
+                            <input
+                                type="text"
+                                value={textAfterData}
+                                onChange={(e) => setTextAfterData(e.target.value)}
+                                placeholder="stars"
+                                className="h-11 w-full border border-input-border bg-input px-3 text-base text-text outline-none placeholder:text-input-placeholder focus:border-border-focus"
+                            />
+                            <span className="text-xs font-normal text-subtle">
+                                Optional.
+                            </span>
+                        </label>
+
                         <div className="flex justify-end border-t border-border pt-4">
                             <button
                                 onClick={() => {
@@ -473,7 +513,8 @@ export default function Edit() {
                                         linkName.trim(),
                                         url.trim(),
                                         linkData.trim(),
-                                        image.trim()
+                                        image.trim(),
+                                        textAfterData
                                     );
                                 }}
                                 disabled={
